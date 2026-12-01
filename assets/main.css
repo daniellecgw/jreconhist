@@ -336,6 +336,68 @@ h4{ font-size: 1.3rem; }
 p, ul{ margin-bottom: 1.4em; }
 ul li{ margin-bottom: 0.5em; }
 
+/* Submissions-closed notice at the top of the call for papers. Shadow Grey on
+ * Coral is 5.3:1, so this stays readable as a filled block. */
+p.notice{
+    background: var(--coral);
+    color: var(--ink);
+    font-weight: 700;
+    padding: 16px 20px;
+    margin-top: 0.5em;
+    margin-bottom: 2em;
+}
+
+
+/* ---------------------------------------------------------------- *
+ * Call for papers: prose column with a pinned Dates rail
+ * ---------------------------------------------------------------- */
+
+/* This wrapper takes over the readable-column alignment for the page, so its
+ * children drop the per-element margins that normally do that job: inside a
+ * narrower container their max(...) math resolves against the wrong width and
+ * pushes everything right. width:100% because the auto cross-axis margin
+ * cancels the stretch that body's column flex would otherwise give it. */
+.cfp-layout{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+}
+.cfp-layout :is(h2, h3, h4, p, ul, table){
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.cfp-rail{
+    order: -1;   /* stacked: dates sit above the prose, not below all of it */
+    border-top: 2px solid var(--coral);
+    padding-top: 14px;
+}
+.cfp-rail h2{ margin-top: 1.2em; font-size: 1.5rem; }
+
+/* Complements the 860px breakpoint below: two columns from 861px up, where a
+ * 200px rail still leaves a 549px prose column. */
+@media only screen and (min-width: 861px){
+    .cfp-layout{
+        grid-template-columns: minmax(0, var(--readw)) clamp(200px, 20vw, 260px);
+        column-gap: clamp(32px, 3vw, 56px);
+    }
+    .cfp-main{ grid-column: 1; grid-row: 1; }
+    .cfp-rail{
+        grid-column: 2;
+        grid-row: 1;
+        order: 0;
+        align-self: start;   /* a stretched grid item has no room to travel */
+        position: sticky;
+        top: 2rem;
+    }
+    .cfp-rail h2{ margin-top: 0; }
+    .cfp-rail ul{ font-size: 0.95rem; }
+}
+
 
 /* ---------------------------------------------------------------- *
  * Program tables
@@ -415,7 +477,7 @@ td.room{
  * ---------------------------------------------------------------- */
 
 /* Embeds and figures sit on the same left edge as the readable column. */
-iframe.registration, iframe.directions, img.center, a.endorsement{
+iframe.registration, iframe.directions, img.center{
     display: block;
     margin-top: 1.5em;
     margin-bottom: 2.5em;
@@ -427,11 +489,13 @@ iframe.registration{ max-width: 700px; height: 1400px; }
 iframe.directions{ max-width: var(--readw); height: 420px; }
 img.center{ max-width: 640px; }
 
-/* Economic History Association endorsement mark. The logo is a solid maroon and
- * grey block, not a transparent mark, so keep it small -- it reads as a badge
- * next to the prose instead of competing with the palette. */
-a.endorsement{ width: 104px; margin-top: 0.4em; }
-a.endorsement img{ display: block; width: 100%; height: auto; }
+/* Economic History Association endorsement mark, on the right of the masthead.
+ * The logo is a solid maroon and grey block rather than a transparent mark, so
+ * it is sized as a badge: big enough to read its own wordmark, small enough not
+ * to outweigh the JEHC logo opposite it. Sized by height, since it is taller
+ * than it is wide (662x791). */
+a.endorsement{ display: block; flex: none; }
+a.endorsement img{ display: block; height: 72px; width: auto; }
 
 table.sponsors, table.flyers{ border-top: 0; margin-top: 2em; margin-bottom: 2em; }
 td.sponsor, td.flyer{ text-align: center; vertical-align: middle; padding: 0 14px; }
@@ -473,6 +537,7 @@ td.sponsor img, td.flyer img{ max-width: 100%; height: auto; }
     .menu-toggle{ display: flex; }
 
     .logo{ font-size: 1.6rem; }
+    a.endorsement img{ height: 52px; }
     .btn-pill{ padding: 11px 22px; font-size: 1rem; }
 
     .hero-foot{ flex-direction: column; align-items: flex-start; gap: 34px; padding-bottom: 48px; }

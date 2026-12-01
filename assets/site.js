@@ -41,8 +41,27 @@ const CONFERENCE = {
     /* Letters inside the oval logo mark. Three or four characters work best. */
     logoText: 'JEHC',
 
-    /* The pill button in the masthead. Set to null to hide it. */
-    cta: { label: 'Submit', href: 'https://forms.gle/HFXv2J4KR9EiaqzDA' },
+    /* The pill button in the masthead. Set to null to hide it -- that also
+     * strips every inline <a data-cta> and its wrapper, via hydrateCtaLinks().
+     * Submissions closed 30 November 2026. To reopen, restore:
+     *   { label: 'Submit', href: 'https://forms.gle/HFXv2J4KR9EiaqzDA' } */
+    cta: null,
+
+    /* Banner between the masthead and the hero. `pages` lists the page ids that
+     * carry it; set to null to remove it everywhere. */
+    notice: {
+        text: 'Submissions for the 2027 JEHC are now CLOSED. Please read on below '
+            + 'for more information about the conference.',
+        pages: ['home', 'flyer'],
+    },
+
+    /* Endorsement mark on the right of the masthead, on every page.
+     * Set to null to hide it. */
+    endorsement: {
+        src: 'assets/EHA-logo.png',
+        alt: 'Economic History Association',
+        href: 'https://eh.net',
+    },
 
     /* Site navigation, in order. `id` is what a page puts in data-page.
      *
@@ -99,11 +118,18 @@ function renderSiteHeader() {
         ? `<a class="btn-pill" href="${esc(CONFERENCE.cta.href)}">${esc(CONFERENCE.cta.label)}</a>`
         : '';
 
+    const e = CONFERENCE.endorsement;
+    const endorsement = e
+        ? `<a class="endorsement" href="${esc(e.href)}" title="${esc(e.alt)}">`
+          + `<img src="${esc(e.src)}" alt="${esc(e.alt)}"></a>`
+        : '';
+
     const masthead = `
     <header class="masthead">
         <a class="logo" href="." title="${esc(CONFERENCE.siteName)}">${esc(CONFERENCE.logoText)}</a>
         <div class="masthead-right">
             ${cta}
+            ${endorsement}
             <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-drawer" aria-label="Menu">
                 <span></span><span></span>
             </button>
@@ -112,6 +138,11 @@ function renderSiteHeader() {
     <nav class="drawer" id="site-drawer" aria-label="Menu">
         ${CONFERENCE.pages.filter(p => !p.hidden).map(p => link(p, '')).join('\n        ')}
     </nav>`;
+
+    const n = CONFERENCE.notice;
+    const notice = n && (n.pages || []).includes(currentId)
+        ? `\n    <p class="notice">${esc(n.text)}</p>`
+        : '';
 
     let hero;
     if (isHome) {
@@ -154,7 +185,7 @@ function renderSiteHeader() {
     </section>`;
     }
 
-    mount.innerHTML = topbar + masthead + hero;
+    mount.innerHTML = topbar + masthead + notice + hero;
 
     const toggle = mount.querySelector('.menu-toggle');
     const drawer = mount.querySelector('.drawer');
